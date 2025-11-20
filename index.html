@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keep it safe - Interactive Stream</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-black text-white flex flex-col h-screen font-sans overflow-hidden">
+
+    <!-- 1. HEADER -->
+    <header class="h-14 bg-[#18181b] border-b border-[#000] flex items-center px-4 shadow-md shrink-0 z-20">
+        <div class="flex items-center gap-2">
+            <!-- Logo simulado -->
+            <div class="w-8 h-8 bg-purple-600 rounded flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h1 class="font-bold text-lg tracking-wide">StreamQuest</h1>
+        </div>
+        <div class="ml-auto flex items-center gap-4 text-sm font-medium text-gray-300">
+            <span class="bg-red-600 text-white px-2 py-0.5 rounded text-xs font-bold uppercase">En Vivo</span>
+            <span>👁️ 12.4k espectadores</span>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="flex flex-1 overflow-hidden">
+
+        <!-- 2. CONTENT (STREAM SCREEN) -->
+        <main class="flex-1 bg-[#0e0e10] relative flex flex-col">
+            <!-- Área de la imagen/juego -->
+            <div class="relative flex-1 flex items-center justify-center bg-black overflow-hidden group">
+
+                <!-- IMAGEN DE FONDO (Stream Screen) -->
+                <img id="stream-background" src="img/background/bedroom-bg.png" alt="Stream Background"
+                    class="absolute inset-0 w-full h-full object-cover">
+
+                <!-- IMAGEN DE PERSONAJE (Capa superior) -->
+                <img id="stream-character" src="img/characters/tsunade/tsunade-1.png" alt="Stream Character"
+                    class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-h-full max-w-full object-contain z-10">
+
+                <!-- Overlay de UI de video simulado (existente) -->
+                <div
+                    class="absolute bottom-4 left-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
+                    <button class="p-2 bg-black/50 rounded hover:bg-white/20">⏯</button>
+                    <button class="p-2 bg-black/50 rounded hover:bg-white/20">🔊</button>
+                </div>
+
+                <!-- === NUEVO: QTE OVERLAY (Oculto por defecto) === -->
+                <div id="qte-overlay"
+                    class="absolute inset-0 bg-black/80 hidden flex-col items-center justify-center z-30 text-center p-4">
+                    <h2 class="text-3xl font-black text-pink-500 animate-pulse mb-4 uppercase tracking-widest">
+                        ¡Atención!</h2>
+                    <p class="text-white mb-6 text-lg font-medium">Presiona <span
+                            class="text-yellow-400 font-bold text-xl">[ESPACIO]</span> o <span
+                            class="text-yellow-400 font-bold text-xl">CLICK</span> repetidamente</p>
+
+                    <!-- Barra de progreso -->
+                    <div class="w-64 h-8 bg-gray-800 rounded-full border-2 border-white overflow-hidden relative">
+                        <div id="qte-bar"
+                            class="h-full bg-gradient-to-r from-pink-600 to-purple-600 width-0 transition-all duration-75"
+                            style="width: 0%"></div>
+                    </div>
+
+                    <p id="qte-timer" class="mt-4 text-2xl font-mono text-red-500">05:00</p>
+                </div>
+                <!-- =============================================== -->
+
+            </div>
+
+            <!-- Info del stream debajo del video -->
+            <div class="h-24 bg-[#18181b] p-4 flex items-start gap-4 shrink-0">
+                <div class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 shrink-0"></div>
+                <div>
+                    <h2 id="scene-title" class="text-lg font-bold">Iniciando transmisión...</h2>
+                    <p class="text-purple-400 text-sm cursor-pointer hover:underline">Jugando a: La Vida Misma</p>
+                    <div class="flex gap-2 mt-1">
+                        <span class="bg-gray-700 text-xs px-2 py-0.5 rounded-full text-gray-300">Español</span>
+                        <span class="bg-gray-700 text-xs px-2 py-0.5 rounded-full text-gray-300">Interactivo</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 3. SIDEBAR (CHAT & OPCIONES) -->
+        <aside
+            class="w-80 bg-[#1f1f23] border-l border-[#000] flex flex-col shrink-0 absolute right-0 h-full z-10 md:static transform transition-transform duration-300 translate-x-full md:translate-x-0"
+            id="sidebar">
+
+            <!-- Header del Chat -->
+            <div
+                class="h-10 border-b border-[#000] flex items-center justify-center text-xs font-medium text-gray-400 uppercase tracking-wider shrink-0">
+                Chat del Stream
+            </div>
+
+            <!-- Área de mensajes (Log del juego) -->
+            <div id="chat-container" class="flex-1 overflow-y-auto p-2 space-y-2 text-sm break-words font-normal">
+                <!-- Los mensajes se inyectan aquí con JS -->
+                <div class="text-gray-400 text-center text-xs py-4">Bienvenido al chat. <br>Tus decisiones guían al
+                    streamer.</div>
+            </div>
+
+            <!-- Área de interacción (Botones en lugar de input) -->
+            <div class="p-4 border-t border-[#000] bg-[#18181b] shrink-0">
+                <p class="text-xs text-purple-400 mb-2 font-bold uppercase">Tú decides:</p>
+                <div id="options-container" class="grid gap-2">
+                    <!-- Los botones se generan aquí con JS -->
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 4. FOOTER -->
+    <footer class="bg-[#0e0e10] text-gray-500 text-xs py-2 text-center border-t border-[#26262c] shrink-0 z-20">
+        <p>
+            Developed by
+            <a href="https://github.com/feithnoir" target="_blank"
+                class="text-purple-500 hover:text-purple-400 hover:underline font-bold">
+                feithnoir
+            </a>
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script src="main.js"></script>
+</body>
+
+</html>
