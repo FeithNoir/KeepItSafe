@@ -33,7 +33,7 @@ const story = {
         ]
     },
     "yoga_zoom": {
-        image: "img/yoga_risky.jpg",
+        image: "img/characters/tsunade/tsunade-9.png",
         title: "Focus Cam activada",
         streamerMessage: "¿Así está mejor? Me siento un poco... observada. Uy, esta postura es un poco complicada...",
         options: [
@@ -119,7 +119,10 @@ const ui = {
     options: document.getElementById('options-container'),
     qteOverlay: document.getElementById('qte-overlay'),
     qteBar: document.getElementById('qte-bar'),
-    qteTimer: document.getElementById('qte-timer')
+    qteTimer: document.getElementById('qte-timer'),
+    qteCountdownContainer: document.getElementById('qte-countdown-container'),
+    qteCountdown: document.getElementById('qte-countdown'),
+    qteMainContent: document.getElementById('qte-main-content')
 };
 
 let qteActive = false;
@@ -189,20 +192,43 @@ function renderOptions(options) {
 // ==========================================
 
 function startQTE(optionData) {
-    // 1. Preparar UI
-    qteActive = true;
-    qteProgress = 15; // Empezar con un poco de ventaja visual
+    // 1. Mostrar overlay y UI de countdown
     ui.qteOverlay.classList.remove('hidden');
     ui.qteOverlay.classList.add('flex');
+    ui.qteMainContent.classList.add('hidden');
+    ui.qteCountdownContainer.classList.remove('hidden');
+    ui.qteCountdownContainer.classList.add('flex');
 
-    // Parámetros de dificultad
-    const difficulty = optionData.difficult || 1.0; // Multiplicador de dificultad
-    const timeLimit = optionData.time || 5; // Segundos
-    let timeLeft = timeLimit;
+    let countdown = 3;
+    ui.qteCountdown.innerText = countdown;
 
+    const countdownInterval = setInterval(() => {
+        countdown--;
+        if (countdown > 0) {
+            ui.qteCountdown.innerText = countdown;
+        } else {
+            clearInterval(countdownInterval);
+            ui.qteCountdownContainer.classList.add('hidden');
+            ui.qteCountdownContainer.classList.remove('flex');
+            ui.qteMainContent.classList.remove('hidden');
+            ui.qteMainContent.classList.add('flex');
+            beginActualQTE(optionData);
+        }
+    }, 1000);
+}
+
+function beginActualQTE(optionData) {
+    // 1. Preparar UI del QTE principal
+    qteActive = true;
+    qteProgress = 15; // Empezar con un poco de ventaja visual
     updateQTEBar();
 
-    // 2. Timer de cuenta regresiva
+    // Parámetros de dificultad
+    const difficulty = optionData.difficult || 1.0;
+    const timeLimit = optionData.time || 5;
+    let timeLeft = timeLimit;
+
+    // 2. Timer de cuenta regresiva del QTE
     ui.qteTimer.innerText = timeLeft.toFixed(2);
 
     qteInterval = setInterval(() => {
@@ -214,14 +240,15 @@ function startQTE(optionData) {
         }
     }, 100);
 
-    // 3. Decay (La barra baja sola para obligar a pulsar rápido)
+    // 3. Decay (La barra baja sola)
     qteDecayInterval = setInterval(() => {
         if (qteProgress > 0) {
-            qteProgress -= (0.8 * difficulty); // Velocidad a la que baja la barra
+            qteProgress -= (0.4 * difficulty);
             updateQTEBar();
         }
     }, 50);
 }
+
 
 function updateQTEBar() {
     // Limitar entre 0 y 100
@@ -279,10 +306,15 @@ function endQTE(success, optionData) {
 
     ui.qteOverlay.classList.add('hidden');
     ui.qteOverlay.classList.remove('flex');
+    
+    // Asegurarse de que el contenido principal del QTE esté oculto para la próxima vez
+    ui.qteMainContent.classList.add('hidden');
+    ui.qteMainContent.classList.remove('flex');
+
 
     if (success) {
         // Éxito: Cargar escena subida de tono
-        addChatMessage("Sistema", "¡HAS MANTENIDO EL STREAM A SALVO!", "text-green-500 font-black");
+        addChatMessage("Sistema", "¡Reto superado!", "text-green-500 font-black");
         loadScene(optionData.nextScene);
     } else {
         // Fallo: Escena de error o regaño

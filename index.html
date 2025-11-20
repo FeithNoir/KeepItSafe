@@ -59,20 +59,30 @@
                 <!-- === NUEVO: QTE OVERLAY (Oculto por defecto) === -->
                 <div id="qte-overlay"
                     class="absolute inset-0 bg-black/80 hidden flex-col items-center justify-center z-30 text-center p-4">
-                    <h2 class="text-3xl font-black text-pink-500 animate-pulse mb-4 uppercase tracking-widest">
-                        ¡Atención!</h2>
-                    <p class="text-white mb-6 text-lg font-medium">Presiona <span
-                            class="text-yellow-400 font-bold text-xl">[ESPACIO]</span> o <span
-                            class="text-yellow-400 font-bold text-xl">CLICK</span> repetidamente</p>
 
-                    <!-- Barra de progreso -->
-                    <div class="w-64 h-8 bg-gray-800 rounded-full border-2 border-white overflow-hidden relative">
-                        <div id="qte-bar"
-                            class="h-full bg-gradient-to-r from-pink-600 to-purple-600 width-0 transition-all duration-75"
-                            style="width: 0%"></div>
+                    <!-- CONTENEDOR PARA COUNTDOWN PRE-QTE -->
+                    <div id="qte-countdown-container" class="hidden flex-col items-center justify-center">
+                        <h2 class="text-6xl font-black text-yellow-400 animate-pulse mb-4">¡Prepárate!</h2>
+                        <p id="qte-countdown" class="text-9xl font-mono font-black text-white">3</p>
                     </div>
 
-                    <p id="qte-timer" class="mt-4 text-2xl font-mono text-red-500">05:00</p>
+                    <!-- CONTENIDO PRINCIPAL DEL QTE (Oculto durante el countdown) -->
+                    <div id="qte-main-content" class="flex-col items-center justify-center">
+                        <h2 class="text-3xl font-black text-pink-500 animate-pulse mb-4 uppercase tracking-widest">
+                            ¡Atención!</h2>
+                        <p class="text-white mb-6 text-lg font-medium">Presiona <span
+                                class="text-yellow-400 font-bold text-xl">[ESPACIO]</span> o <span
+                                class="text-yellow-400 font-bold text-xl">CLICK</span> repetidamente</p>
+
+                        <!-- Barra de progreso -->
+                        <div class="w-64 h-8 bg-gray-800 rounded-full border-2 border-white overflow-hidden relative">
+                            <div id="qte-bar"
+                                class="h-full bg-gradient-to-r from-pink-600 to-purple-600 width-0 transition-all duration-75"
+                                style="width: 0%"></div>
+                        </div>
+
+                        <p id="qte-timer" class="mt-4 text-2xl font-mono text-red-500">05:00</p>
+                    </div>
                 </div>
                 <!-- =============================================== -->
 
